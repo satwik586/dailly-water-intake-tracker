@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hydration Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #dff6ff, #b3e5fc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.12);
+      overflow: hidden;
+    }
+    .topbar {
+      background: #2196f3;
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar h1 { font-size: 20px; }
+    .topbar .userbox { font-size: 14px; text-align: right; }
+    .content { padding: 20px; }
+    .card {
+      background: #f7fbff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; }
+    h2 { font-size: 18px; margin-bottom: 12px; color: #0f172a; }
+    p { margin: 8px 0; color: #1f2937; }
+    input, button, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      outline: none;
+    }
+    button {
+      border: none;
+      background: #2196f3;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: #1976d2; }
+    .muted { color: #64748b; font-size: 13px; }
+    .progress-box {
+      width: 100%;
+      height: 24px;
+      background: #e3f2fd;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2196f3, #0ea5e9);
+      transition: width .3s ease;
+    }
+    .tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+    .tabs button { flex: 1; }
+    .hidden { display: none; }
+    .smallbtn { padding: 10px 12px; font-size: 14px; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+    .danger { background: #ef4444; }
+    .danger:hover { background: #dc2626; }
+    .success { background: #16a34a; }
+    .success:hover { background: #15803d; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <h1>Hydration Tracker</h1>
+      <div class="userbox" id="userBox">Guest</div>
+    </div>
+
+    <div class="content">
+      <div class="tabs" id="authTabs">
+        <button class="smallbtn" onclick="showAuth('login')">Login</button>
+        <button class="smallbtn" onclick="showAuth('signup')">Sign Up</button>
+      </div>
+
+      <div id="authView">
+        <div class="card" id="loginCard">
+          <h2>Login</h2>
+          <input id="loginEmail" type="email" placeholder="Email" />
+          <div style="height:10px"></div>
+          <input id="loginPassword" type="password" placeholder="Password" />
+          <div style="height:10px"></div>
+          <button onclick="loginUser()">Login</button>
+          <p class="muted">Login using your registered email and password.</p>
+        </div>
+
+        <div class="card hidden" id="signupCard">
+          <h2>Sign Up</h2>
+          <input id="signupName" type="text" placeholder="Full Name" />
+          <div style="height:10px"></div>
+          <input id="signupEmail" type="email" placeholder="Email" />
+          <div style="height:10px"></div>
+          <input id="signupPassword" type="password" placeholder="Password" />
+          <div style="height:10px"></div>
+          <button onclick="signupUser()">Create Account</button>
+          <p class="muted">This is a demo signup stored in your browser only.</p>
+        </div>
+      </div>
+
+      <div id="dashboardView" class="hidden">
+        <div class="card">
+          <h2>Welcome, <span id="welcomeName"></span></h2>
+          <p class="muted" id="welcomeEmail"></p>
+          <div class="row" style="margin-top:10px;">
+            <button class="danger" onclick="logoutUser()">Logout</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Daily Goal</h2>
+          <div class="row">
+            <input id="goalInput" type="number" min="500" step="100" placeholder="Set goal in ml" />
+            <button class="success" onclick="setGoal()">Save Goal</button>
+          </div>
+          <p>Goal: <strong><span id="goalText">2000</span> ml</strong></p>
+          <p>Intake: <strong><span id="intakeText">0</span> ml</strong></p>
+          <div class="progress-box"><div class="progress-bar" id="progressBar"></div></div>
+          <p id="statusText">Drink water to stay healthy.</p>
+        </div>
+
+        <div class="card">
+          <h2>Add Water</h2>
+          <div class="row">
+            <button onclick="addWater(250)">+250 ml</button>
+            <button onclick="addWater(500)">+500 ml</button>
+          </div>
+          <div style="height:10px"></div>
+          <div class="row">
+            <input id="customMl" type="number" min="1" placeholder="Custom ml" />
+            <button onclick="addCustomWater()">Add</button>
+          </div>
+          <div style="height:10px"></div>
+          <button class="danger" onclick="resetToday()">Reset Today</button>
+        </div>
+
+        <div class="card">
+          <h2>Daily Stats</h2>
+          <p>Streak: <strong><span id="streakText">0</span></strong> day(s)</p>
+          <p>Completed today: <strong><span id="completedText">No</span></strong></p>
+        </div>
+
+        <div class="card">
+          <h2>History</h2>
+          <div id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const usersKey = "hydration_users";
+    const sessionKey = "hydration_session";
+    const stateKey = "hydration_state";
+
+    let users = JSON.parse(localStorage.getItem(usersKey)) || [];
+    let session = JSON.parse(localStorage.getItem(sessionKey)) || null;
+    let state = JSON.parse(localStorage.getItem(stateKey)) || {
+      goal: 2000,
+      intake: 0,
+      lastDate: "",
+      streak: 0,
+      history: []
+    };
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    function saveAll() {
+      localStorage.setItem(usersKey, JSON.stringify(users));
+      localStorage.setItem(sessionKey, JSON.stringify(session));
+      localStorage.setItem(stateKey, JSON.stringify(state));
+    }
+
+    function showAuth(view) {
+      document.getElementById("loginCard").classList.toggle("hidden", view !== "login");
+      document.getElementById("signupCard").classList.toggle("hidden", view !== "signup");
+    }
+
+    function signupUser() {
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+      const password = document.getElementById("signupPassword").value.trim();
+
+      if (!name || !email || !password) return alert("Please fill all signup fields.");
+      if (users.some(u => u.email === email)) return alert("Email already exists.");
+
+      users.push({ name, email, password });
+      saveAll();
+      alert("Account created. Now login.");
+      showAuth("login");
+    }
+
+    function loginUser() {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value.trim();
+      const user = users.find(u => u.email === email && u.password === password);
+
+      if (!user) return alert("Invalid email or password.");
+
+      session = { name: user.name, email: user.email };
+      if (state.lastDate !== today) {
+        state.intake = 0;
+        state.lastDate = today;
+      }
+      saveAll();
+      render();
+    }
+
+    function logoutUser() {
+      session = null;
+      saveAll();
+      render();
+    }
+
+    function setGoal() {
+      const goal = parseInt(document.getElementById("goalInput").value);
+      if (isNaN(goal) || goal < 500) return alert("Enter a goal of at least 500 ml.");
+      state.goal = goal;
+      saveAll();
+      updateDashboard();
+    }
+
+    function addWater(amount) {
+      state.intake += amount;
+      state.lastDate = today;
+      if (state.intake >= state.goal && !state.completedMarked) {
+        state.streak += 1;
+        state.completedMarked = true;
+      }
+      addHistory(amount);
+      saveAll();
+      updateDashboard();
+    }
+
+    function addCustomWater() {
+      const ml = parseInt(document.getElementById("customMl").value);
+      if (isNaN(ml) || ml <= 0) return alert("Enter a valid number.");
+      addWater(ml);
+      document.getElementById("customMl").value = "";
+    }
+
+    function resetToday() {
+      state.intake = 0;
+      state.completedMarked = false;
+      state.lastDate = today;
+      addHistory("Reset");
+      saveAll();
+      updateDashboard();
+    }
+
+    function addHistory(value) {
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      state.history.unshift({ date: today, time, value });
+      state.history = state.history.slice(0, 8);
+    }
+
+    function updateDashboard() {
+      document.getElementById("goalText").textContent = state.goal;
+      document.getElementById("intakeText").textContent = state.intake;
+      document.getElementById("streakText").textContent = state.streak;
+      document.getElementById("completedText").textContent = state.intake >= state.goal ? "Yes" : "No";
+
+      let pct = (state.intake / state.goal) * 100;
+      if (pct > 100) pct = 100;
+      if (pct < 0) pct = 0;
+      document.getElementById("progressBar").style.width = pct + "%";
+
+      document.getElementById("statusText").textContent =
+        state.intake >= state.goal
+          ? "Awesome! You reached your daily goal."
+          : `${state.goal - state.intake} ml left for today.`;
+
+      const historyList = document.getElementById("historyList");
+      historyList.innerHTML = state.history.length
+        ? state.history.map(item => `
+            <div class="history-item">
+              <span>${item.date} ${item.time}</span>
+              <span>${item.value === "Reset" ? "Reset" : item.value + " ml"}</span>
+            </div>
+          `).join("")
+        : "<p class='muted'>No history yet.</p>";
+    }
+
+    function render() {
+      const authView = document.getElementById("authView");
+      const dashboardView = document.getElementById("dashboardView");
+      const authTabs = document.getElementById("authTabs");
+      const userBox = document.getElementById("userBox");
+
+      if (session) {
+        authView.classList.add("hidden");
+        dashboardView.classList.remove("hidden");
+        authTabs.classList.add("hidden");
+        userBox.textContent = session.name;
+        document.getElementById("welcomeName").textContent = session.name;
+        document.getElementById("welcomeEmail").textContent = session.email;
+        updateDashboard();
+      } else {
+        authView.classList.remove("hidden");
+        dashboardView.classList.add("hidden");
+        authTabs.classList.remove("hidden");
+        userBox.textContent = "Guest";
+        showAuth("login");
+      }
+    }
+
+    if (state.lastDate !== today && session) {
+      state.intake = 0;
+      state.completedMarked = false;
+      state.lastDate = today;
+      saveAll();
+    }
+
+    render();
+  </script>
+</body>
+</html>
